@@ -31,7 +31,8 @@ import { appConfirm } from "../lib/dialog";
             const locked = i >= slotLimit;
             const disabled = locked && !lockedEditable;
             // v5.20: FREE枠を超えるタグはPRO特典。お試し中でも分かるよう常時 金背景で区別
-            const proSlot = i >= (FREE_TAG_LIMIT - (allOn ? 1 : 0));
+            // v5.46: pro判定漏れ修正。PRO契約者には契約内の通常枠なので「PRO特典」バッジは出さない
+            const proSlot = !pro && i >= (FREE_TAG_LIMIT - (allOn ? 1 : 0));
             const proSlotCls = proSlot
               ? (dark ? 'bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 relative'
                       : 'bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 relative')
