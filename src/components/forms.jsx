@@ -16,12 +16,12 @@ import { appConfirm } from "../lib/dialog";
                   : (dark ? 'bg-neutral-800 border-neutral-700' : 'bg-neutral-50 border-neutral-200')}`}>
             <span className={`text-[11px] ${dark ? 'text-neutral-300' : 'text-neutral-700'}`}>
               <b>🌐 全体に公開する</b>
-              <span className="block text-[10px] text-neutral-500 mt-0.5">ONにすると、全体公開中のすべての利用者にこの名刺（表示名とリンク）が表示されます{!pro && "（FREEはタグとの併用不可）"}</span>
+              <span className="block text-[10px] text-neutral-500 mt-0.5">ONにすると、全体公開中のすべての利用者に、あなたの表示名とタグ用名刺（連絡先を差し替えた限定版）へのリンクが表示されます{!pro && "（FREEはタグとの併用不可）"}</span>
             </span>
             <input type="checkbox" checked={allOn}
               onChange={async e => {
                 const on = e.target.checked;
-                if (on && confirmAllOn && !(await appConfirm("全体公開をONにすると、全体公開中のすべての利用者にあなたの表示名と名刺リンクが表示されます（反映には保存が必要です）。よろしいですか？"))) return;
+                if (on && confirmAllOn && !(await appConfirm("全体公開をONにすると、全体公開中のすべての利用者にあなたの表示名とタグ用名刺（電話番号・住所はタグ用の内容に差し替えた限定表示URL）が表示されます（反映には保存が必要です）。よろしいですか？"))) return;
                 onChange(compose(on, nonAll));
               }}
               className="w-5 h-5 accent-amber-500 flex-shrink-0" />
