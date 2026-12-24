@@ -155,3 +155,16 @@ import { FONT_OPTIONS, FONT_SIZES, copyText } from "../lib/core";
       }
 
       /* ── 背景ピッカー ── */
+
+      /* ── v5.49: 自分の名刺に戻るボタン（他人の名刺を表示中のみ） ── */
+      export function MyCardBtn({ onClick }) {
+        return (
+          <div className="mt-4 mb-4 flex justify-center">
+            <button type="button" onClick={onClick}
+              className="flex items-center gap-2 px-6 py-3 rounded-full bg-black text-white text-xs font-bold hover:bg-neutral-800 active:scale-95 transition-all shadow-md">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.5-1.5 1.6-2 3-2s2.5.5 3 2M14 10h5M14 14h3"/></svg>
+              自分の名刺
+            </button>
+          </div>
+        );
+      }

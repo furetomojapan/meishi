@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import React from "react";
 import { GH_REPO, getSiteBase, FREE_LINK_LIMIT } from "../lib/core";
-import { QRButton, ShareBtn, PreviewBtn, FreeCardFace } from "./misc";
+import { QRButton, ShareBtn, PreviewBtn, FreeCardFace, MyCardBtn } from "./misc";
 import { URLRow } from "./pickers";
 
-      export function FlipCard({ variablePart, personData, pro, owner = false }) {
+      export function FlipCard({ variablePart, personData, pro, owner = false, onMyCard = null }) {
         const [flipped, setFlipped] = useState(false);
         const [showHint, setShowHint] = useState(true);
         const siteUrl = `${getSiteBase()}#${personData?.publicId || variablePart}`; // publicIdでID秘匿
@@ -125,6 +125,9 @@ import { URLRow } from "./pickers";
                 B面
               </button>
             </div>
+
+            {/* v5.49: 他人の名刺を見ている時、自分の名刺に戻る */}
+            {onMyCard && <MyCardBtn onClick={onMyCard} />}
 
             {/* アクションボタン（v4.8: QR/シェアは本人のみ。v4.13: 相手側プレビュー2種を追加） */}
             {owner && (
