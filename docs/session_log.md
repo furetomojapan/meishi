@@ -2222,3 +2222,10 @@ FREEユーザーにもピッカーが見えることで「PROにアップグレ�
   - 「端末の記憶を消す」で `meisi_my_card` も消える。遷移先URLはpublicId優先
   - 同じタブで別の名刺に切り替わった時、前の名刺の認証・編集・タグ一覧の状態をリセット（他人の名刺に編集ボタンが残るのを防ぐ）
 - 追加要望：「NEXUA名刺ポケットに保存」ボタンを青枠・薄い青背景に変更して少し目立たせた
+
+### nexua.tech への自動公開 2026-12-25
+- 背景：ConoHa 移行後、GitHub へのマージだけでは nexua.tech が変わらず、毎回 ConoHa へのログインと手作業のアップロードが必要だった
+- 実装：`.github/workflows/conoha-deploy.yml` と `scripts/deploy_conoha.py`。main へのマージでビルドし、FTPS で送って公開後の中身を照合する
+  - SSH は同じサーバーの laxuz.net などにも届くため使わず、`public_html/nexua.tech` だけに入れるFTPアカウント `github@nexua.tech` を使う
+  - 証明書の検証に失敗した時、nexua.tech のフォルダと確認できない時は、何も書き込まずに止まる。サーバー上のファイルは削除しない
+  - Secret `CONOHA_FTP_PASSWORD` が未登録の間は、警告を出してアップロードを飛ばす
