@@ -4,6 +4,7 @@ import { APP_VERSION, GH_REPO, GAS_URL, getSiteBase, normalizeProfile, getPerson
 import { appConfirm, appAlert, appPrompt, DialogHost } from "./lib/dialog";
 import { BgPicker, TintPicker, ThemePicker, TextColorPicker, AlignPicker, SizePicker, FontPicker, SNSLabelPicker } from "./components/pickers";
 import { FlipCard, Toast } from "./components/flipcard";
+import { MyCardBtn } from "./components/misc";
 import { TagFields, ProfileTextFields } from "./components/forms";
 
       /* ── プラン特典エリアの視覚区別（v5.20）──
@@ -275,7 +276,14 @@ import { TagFields, ProfileTextFields } from "./components/forms";
           }
           window.addEventListener('hashchange', () => {
             const h = window.location.hash.slice(1);
-            if (h) { setVariablePart(h); fetchUser(h); }
+            if (h) {
+              // v5.49: 別の名刺へ切り替わったら、前の名刺の認証・編集・タグ一覧の状態を持ち越さない
+              //   （「自分の名刺」→ブラウザの戻る で、他人の名刺に編集ボタンが出るのを防ぐ）
+              setPinAuthToken(null); setIsNewUser(false);
+              setShowUserEdit(false); setShowPinModal(false); setShowPinSetup(false);
+              setShowCardTags(false); setCardTagMatches(null); setShowPurchase(false);
+              setVariablePart(h); fetchUser(h);
+            }
           });
         }, []);
 
@@ -530,6 +538,25 @@ import { TagFields, ProfileTextFields } from "./components/forms";
 
         /* ── 端末記憶トークン（30日セッション） ── */
         const tokenKey = (name) => 'meisi_token_' + name;
+
+        /* ── v5.49: 「自分の名刺」に戻るボタン用。この端末で本人確認した名刺の内部名を覚えておく ──
+           トークンと別に持つのは、30日の期限切れでトークンが消えた後もボタンを出し続けるため */
+        const MY_CARD_KEY = 'meisi_my_card';
+        const getMyCard = () => {
+          const saved = localStorage.getItem(MY_CARD_KEY);
+          if (saved) return saved;
+          // この機能の追加前にPIN認証済みの端末では、残っているトークンから判断する
+          const key = Object.keys(localStorage).find(k => k.startsWith(tokenKey("")));
+          return key ? key.slice(tokenKey("").length) : "";
+        };
+        const goToMyCard = () => {
+          const name = getMyCard();
+          if (name) window.location.hash = urlsData[name]?.publicId || name; // publicIdでID秘匿
+        };
+        useEffect(() => {
+          // 本人の名刺（端末記憶あり）を開いている間に覚える。複数ある場合は最後に開いたもの
+          if (variablePart && localStorage.getItem(tokenKey(variablePart))) localStorage.setItem(MY_CARD_KEY, variablePart);
+        }, [variablePart, pinAuthToken]);
         const tryStoredToken = async () => {
           const tok = localStorage.getItem(tokenKey(variablePart));
           if (!tok) return null;
@@ -542,6 +569,7 @@ import { TagFields, ProfileTextFields } from "./components/forms";
         };
         const forgetDevice = () => {
           localStorage.removeItem(tokenKey(variablePart));
+          if (localStorage.getItem(MY_CARD_KEY) === variablePart) localStorage.removeItem(MY_CARD_KEY);
           setPinAuthToken(null);
           setDeviceMemMsg("✓ この端末の記憶を消しました。次回からPIN入力が必要です");
           setTimeout(() => setDeviceMemMsg(""), 4000);
@@ -1325,6 +1353,7 @@ import { TagFields, ProfileTextFields } from "./components/forms";
                     </div>
                     <h2 className="text-sm text-neutral-400 tracking-[0.1em] mb-2">この名刺は見つかりません</h2>
                     <p className="text-xs text-neutral-300 mb-8">削除されたか、URLが間違っている可能性があります</p>
+                    {!previewMode && getMyCard() && getMyCard() !== variablePart && <MyCardBtn onClick={goToMyCard} />}
                     <MakeOwnCTA />
                   </motion.div>
 
@@ -1337,8 +1366,12 @@ import { TagFields, ProfileTextFields } from "./components/forms";
                       const previewPd = showUserEdit ? { ...pd, profile: userEditProfile } : pd;
                       // v4.8: 本人（オーナー）判定 — 認証済み or 端末記憶あり or 新規登録(new=1)。来訪者にはオーナー用UIを出さない
                       const ownerView = !previewMode && !!(pinAuthToken || (variablePart && localStorage.getItem(tokenKey(variablePart))) || isNewUser);
+                      // v5.49: 他人の名刺を見ている時だけ「自分の名刺」ボタンを出す
+                      const myCard = getMyCard();
+                      const showMyCardBtn = !previewMode && !!urlsData[variablePart] && !!myCard && myCard !== variablePart && pd.publicId !== myCard;
                       return (<>
-                        <FlipCard variablePart={variablePart} personData={previewPd} pro={pro} owner={ownerView} />
+                        <FlipCard key={variablePart} variablePart={variablePart} personData={previewPd} pro={pro} owner={ownerView}
+                          onMyCard={showMyCardBtn ? goToMyCard : null} />
 
                         {/* PIN認証モーダル */}
                         {showPinModal && (

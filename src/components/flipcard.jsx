@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import React from "react";
 import { GH_REPO, getSiteBase, FREE_LINK_LIMIT } from "../lib/core";
-import { QRButton, ShareBtn, PreviewBtn, FreeCardFace } from "./misc";
+import { QRButton, ShareBtn, PreviewBtn, FreeCardFace, MyCardBtn } from "./misc";
 import { URLRow } from "./pickers";
 
-      export function FlipCard({ variablePart, personData, pro, owner = false }) {
+      export function FlipCard({ variablePart, personData, pro, owner = false, onMyCard = null }) {
         const [flipped, setFlipped] = useState(false);
         const [showHint, setShowHint] = useState(true);
         const siteUrl = `${getSiteBase()}#${personData?.publicId || variablePart}`; // publicIdでID秘匿
@@ -126,6 +126,9 @@ import { URLRow } from "./pickers";
               </button>
             </div>
 
+            {/* v5.49: 他人の名刺を見ている時、自分の名刺に戻る */}
+            {onMyCard && <MyCardBtn onClick={onMyCard} />}
+
             {/* アクションボタン（v4.8: QR/シェアは本人のみ。v4.13: 相手側プレビュー2種を追加） */}
             {owner && (
             <div className="mt-4 flex items-center justify-center gap-4">
@@ -141,7 +144,7 @@ import { URLRow } from "./pickers";
               <a
                 href={`https://laxuz999.github.io/meishi-bookmark/?url=${encodeURIComponent(siteUrl)}&name=${encodeURIComponent(personData.displayName || 'NEXUA名刺')}&tags=${encodeURIComponent((personData.tags || []).join(','))}`}
                 target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1.5 mx-auto text-[10px] text-neutral-500 hover:text-black border border-neutral-200 hover:border-black rounded-full px-4 py-2 transition-colors">
+                className="flex items-center gap-1.5 mx-auto text-[11px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-500 rounded-full px-4 py-2 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 NEXUA名刺ポケットに保存
               </a>
