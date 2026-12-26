@@ -1,0 +1,46 @@
+name: Deploy to ConoHa (nexua.tech)
+
+# main へのマージで、本番の nexua.tech（ConoHa WING）へ自動でアップロードする。
+# 認証: リポジトリSecret CONOHA_FTP_PASSWORD
+#   ConoHa のFTPアカウント github@nexua.tech（接続許可ディレクトリは public_html/nexua.tech のみ）
+# GitHub Pages 側（deploy.yml）は切り戻し先として別に動く。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conoha-deploy
+  cancel-in-progress: false # アップロードの途中で止めない
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Upload to ConoHa and verify
+        env:
+          FTP_HOST: www244.conoha.ne.jp
+          FTP_USER: github@nexua.tech
+          FTP_PASSWORD: ${{ secrets.CONOHA_FTP_PASSWORD }}
+          SITE_URL: https://nexua.tech
+        run: |
+          if [ -z "$FTP_PASSWORD" ]; then
+            echo "::warning::CONOHA_FTP_PASSWORD が未登録のため、nexua.tech は更新していません"
+            exit 0
+          fi
+          python3 scripts/deploy_conoha.py dist

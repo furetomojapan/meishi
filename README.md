@@ -22,6 +22,8 @@ public/           … カード背景 hai1〜10.png、旧デモ画像 image1_/im
 gas_backend.js    … GAS用コード（Apps Scriptに貼り付けて使用。リポジトリはマスターコピー）
 legacy/           … 旧単一ファイル版（v5.10）の保全コピー
 .github/workflows/deploy.yml … mainへのpushで自動ビルド→Pages公開
+.github/workflows/conoha-deploy.yml … mainへのpushで nexua.tech（ConoHa WING）へ自動公開。Secret: CONOHA_FTP_PASSWORD
+scripts/deploy_conoha.py … 上記の本体。変わったファイルだけ送り、公開後に照合（サーバー上の削除はしない）
 docs/             … セッションログ・計画書・スモークテスト・各種資料
 ```
 
